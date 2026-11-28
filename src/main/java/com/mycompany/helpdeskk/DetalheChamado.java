@@ -16,8 +16,8 @@ public class DetalheChamado extends javax.swing.JFrame {
     public DetalheChamado() {
         initComponents();
         setLocationRelativeTo(null);
-          Navegacao.configurar(this, btnDetalhes,
-            btnDashboard, btnChamados, btnDetalhes, btnSetores, btnRelatorios, btnUsuarios);
+          Navegacao.configurar(this, null,
+        btnDashboard, btnChamados, btnSetores, btnRelatorios, btnUsuarios);
     }
 
     /**
@@ -32,7 +32,6 @@ public class DetalheChamado extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         btnDashboard = new javax.swing.JButton();
-        btnDetalhes = new javax.swing.JButton();
         btnSetores = new javax.swing.JButton();
         btnRelatorios = new javax.swing.JButton();
         btnUsuarios = new javax.swing.JButton();
@@ -55,11 +54,6 @@ public class DetalheChamado extends javax.swing.JFrame {
                 btnDashboardActionPerformed(evt);
             }
         });
-
-        btnDetalhes.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        btnDetalhes.setText("Detalhes Chamadados");
-        btnDetalhes.setToolTipText("");
-        btnDetalhes.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
 
         btnSetores.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         btnSetores.setText("Gerenciar setores e Empresas");
@@ -97,7 +91,6 @@ public class DetalheChamado extends javax.swing.JFrame {
                     .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSetores, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnRelatorios, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnDetalhes, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnChamados, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnDashboard, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
@@ -111,15 +104,13 @@ public class DetalheChamado extends javax.swing.JFrame {
                 .addComponent(btnDashboard, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(56, 56, 56)
                 .addComponent(btnChamados, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(39, 39, 39)
-                .addComponent(btnDetalhes, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(44, 44, 44)
+                .addGap(49, 49, 49)
                 .addComponent(btnSetores, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(42, 42, 42)
                 .addComponent(btnRelatorios, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(49, 49, 49)
                 .addComponent(btnUsuarios, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(120, Short.MAX_VALUE))
+                .addContainerGap(189, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -184,7 +175,6 @@ public class DetalheChamado extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnChamados;
     private javax.swing.JButton btnDashboard;
-    private javax.swing.JButton btnDetalhes;
     private javax.swing.JButton btnRelatorios;
     private javax.swing.JButton btnSetores;
     private javax.swing.JButton btnUsuarios;

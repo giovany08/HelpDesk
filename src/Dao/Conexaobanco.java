@@ -23,7 +23,7 @@ public class Conexaobanco {
 
     public Conexaobanco() {
         this.servidor = "177.220.142.20";
-        this.banco = "helpdesk";
+        this.banco = "grupo03_helpdesk";
         this.usuario = "grupo03";
         this.senha = "2V2cXpNJHNZ03a9d@";
     }
