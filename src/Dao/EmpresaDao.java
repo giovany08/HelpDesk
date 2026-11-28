@@ -10,7 +10,8 @@ public class EmpresaDao {
 
     private Conexaobanco conexao;
 
-    private static final String COLUNAS = "razao_social=?, cnpj=?";
+    private static final String COLUNAS =
+    "razao_social=?, cnpj=?, cep=?, logradouro=?, numero=?, bairro=?, cidade=?, uf=?";
 
     public EmpresaDao() {
         this.conexao = new Conexaobanco();
@@ -49,7 +50,7 @@ public class EmpresaDao {
                 PreparedStatement sentenca = this.conexao.getConnection().prepareStatement(sql);
 
                 preencher(sentenca, e);
-                sentenca.setInt(3, e.getIdEmpresa());
+                sentenca.setInt(9, e.getIdEmpresa());
                 sentenca.execute();
                 sentenca.close();
                 this.conexao.getConnection().close();
@@ -142,8 +143,14 @@ public class EmpresaDao {
     }
 
     private void preencher(PreparedStatement sentenca, Empresa e) throws SQLException {
-        sentenca.setString(1, e.getRazaoSocial());
-        sentenca.setString(2, e.getCnpj());
+         sentenca.setString(1, e.getRazaoSocial());
+         sentenca.setString(2, e.getCnpj());
+         sentenca.setString(3, e.getCep());
+         sentenca.setString(4, e.getLogradouro());
+         sentenca.setString(5, e.getNumero());
+         sentenca.setString(6, e.getBairro());
+         sentenca.setString(7, e.getCidade());
+         sentenca.setString(8, e.getUf());
     }
 
     private Empresa mapear(ResultSet rs) throws SQLException {
@@ -151,6 +158,12 @@ public class EmpresaDao {
         e.setIdEmpresa(rs.getInt("id_empresa"));
         e.setRazaoSocial(rs.getString("razao_social"));
         e.setCnpj(rs.getString("cnpj"));
+        e.setCep(rs.getString("cep"));
+        e.setLogradouro(rs.getString("logradouro"));
+        e.setNumero(rs.getString("numero"));
+        e.setBairro(rs.getString("bairro"));
+        e.setCidade(rs.getString("cidade"));
+        e.setUf(rs.getString("uf"));
         return e;
     }
 }

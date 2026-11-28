@@ -3,21 +3,118 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package com.mycompany.helpdeskk;
-
+import Dao.EmpresaDao;
+import Dao.SetorDao;
+import Model.Empresa;
+import Model.Setor;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 /**
  *
  * @author giova
  */
 public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
+    
 
     /**
      * Creates new form GerenciarSetoresEmpresa
      */
     public GerenciarSetoresEmpresa() {
         initComponents();
+        setLocationRelativeTo(null);
         Navegacao.configurar(this, btnSetores,
-            btnDashboard, btnChamados, btnDetalhes, btnSetores, btnRelatorios, btnUsuarios);
+            btnDashboard, btnChamados,  btnSetores, btnRelatorios, btnUsuarios);
+        configurarTabelaSetores();          
+        carregarSetores();
     }
+    private DefaultTableModel modeloSetores;
+
+// ---------- TABELA DE SETORES ----------
+private void configurarTabelaSetores() {
+    modeloSetores = new DefaultTableModel(new Object[]{"ID", "Nome", "Empresa"}, 0) {
+        @Override
+        public boolean isCellEditable(int linha, int coluna) { return false; }
+    };
+    tblSetores.setModel(modeloSetores);
+
+    // esconde a coluna do ID
+    tblSetores.getColumnModel().getColumn(0).setMinWidth(0);
+    tblSetores.getColumnModel().getColumn(0).setMaxWidth(0);
+    tblSetores.getColumnModel().getColumn(0).setPreferredWidth(0);
+
+    // menu do botão direito
+    JPopupMenu menu = new JPopupMenu();
+    JMenuItem miEditar = new JMenuItem("Editar");
+    JMenuItem miExcluir = new JMenuItem("Excluir");
+    menu.add(miEditar);
+    menu.add(miExcluir);
+    miEditar.addActionListener(e -> editarSetor());
+    miExcluir.addActionListener(e -> excluirSetor());
+
+    tblSetores.addMouseListener(new MouseAdapter() {
+        @Override
+        public void mousePressed(MouseEvent e) { mostrarMenu(e); }
+
+        @Override
+        public void mouseReleased(MouseEvent e) { mostrarMenu(e); }
+
+        private void mostrarMenu(MouseEvent e) {
+            if (e.isPopupTrigger()) {
+                int linha = tblSetores.rowAtPoint(e.getPoint());
+                if (linha >= 0) {
+                    tblSetores.setRowSelectionInterval(linha, linha);
+                    menu.show(e.getComponent(), e.getX(), e.getY());
+                }
+            }
+        }
+
+        @Override
+        public void mouseClicked(MouseEvent e) {
+            if (e.getClickCount() == 2 && tblSetores.getSelectedRow() >= 0) {
+                editarSetor();
+            }
+        }
+    });
+}
+    
+    private void carregarSetores() {
+    new SwingWorker<ArrayList<Object[]>, Void>() {
+        @Override
+        protected ArrayList<Object[]> doInBackground() {
+            HashMap<Integer, String> nomes = new HashMap<>();
+            for (Empresa e : new EmpresaDao().listar()) {
+                nomes.put(e.getIdEmpresa(), e.getRazaoSocial());
+            }
+
+            ArrayList<Object[]> linhas = new ArrayList<>();
+            for (Setor s : new SetorDao().listar()) {
+                linhas.add(new Object[]{s.getIdSetor(), s.getNome(), nomes.get(s.getIdEmpresa())});
+            }
+            return linhas;
+        }
+
+        @Override
+        protected void done() {
+            try {
+                modeloSetores.setRowCount(0);
+                for (Object[] linha : get()) {
+                    modeloSetores.addRow(linha);
+                }
+            } catch (Exception ex) {
+                Throwable causa = (ex.getCause() != null) ? ex.getCause() : ex;
+                JOptionPane.showMessageDialog(GerenciarSetoresEmpresa.this,
+                        "Erro ao carregar os setores: " + causa.getMessage());
+            }
+        }
+    }.execute();
+
+
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -31,23 +128,34 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         btnDashboard = new javax.swing.JButton();
-        btnDetalhes = new javax.swing.JButton();
         btnSetores = new javax.swing.JButton();
         btnRelatorios = new javax.swing.JButton();
         btnUsuarios = new javax.swing.JButton();
         btnChamados = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtCnpj = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
+        txtRazaoSocial = new javax.swing.JTextField();
+        btnSalvar = new javax.swing.JButton();
         jLabel5 = new javax.swing.JLabel();
+        txtCep = new javax.swing.JFormattedTextField();
+        txtLogradouro = new javax.swing.JTextField();
+        txtCidade = new javax.swing.JTextField();
+        txtBairro = new javax.swing.JTextField();
+        jLabel6 = new javax.swing.JLabel();
+        jLabel15 = new javax.swing.JLabel();
+        jLabel16 = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
+        txtUf = new javax.swing.JComboBox<>();
+        jLabel19 = new javax.swing.JLabel();
+        txtNumero = new javax.swing.JTextField();
+        jLabel18 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblSetores = new javax.swing.JTable();
         jLabel3 = new javax.swing.JLabel();
-        jButton2 = new javax.swing.JButton();
+        btnNovoSetor = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -66,11 +174,6 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
                 btnDashboardActionPerformed(evt);
             }
         });
-
-        btnDetalhes.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        btnDetalhes.setText("Detalhes Chamadados");
-        btnDetalhes.setToolTipText("");
-        btnDetalhes.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
 
         btnSetores.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         btnSetores.setText("Gerenciar setores e Empresas");
@@ -102,7 +205,6 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(btnDashboard, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(btnDetalhes, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btnSetores, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 193, Short.MAX_VALUE)
             .addComponent(btnRelatorios, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btnUsuarios, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -117,19 +219,17 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                 .addGap(42, 42, 42)
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 129, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 167, Short.MAX_VALUE)
                 .addComponent(btnDashboard, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(56, 56, 56)
                 .addComponent(btnChamados, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(39, 39, 39)
-                .addComponent(btnDetalhes, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(44, 44, 44)
+                .addGap(50, 50, 50)
                 .addComponent(btnSetores, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(42, 42, 42)
                 .addComponent(btnRelatorios, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(49, 49, 49)
                 .addComponent(btnUsuarios, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(92, 92, 92))
+                .addGap(160, 160, 160))
         );
 
         jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
@@ -138,16 +238,101 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel2.setText("    Empresa");
 
+        txtCnpj.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtCnpjActionPerformed(evt);
+            }
+        });
+
         jLabel4.setFont(new java.awt.Font("Segoe UI Semibold", 1, 12)); // NOI18N
         jLabel4.setText("Razão Social");
 
-        jButton1.setBackground(new java.awt.Color(0, 0, 160));
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setText("Salvar");
-        jButton1.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        txtRazaoSocial.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtRazaoSocialActionPerformed(evt);
+            }
+        });
+
+        btnSalvar.setBackground(new java.awt.Color(0, 0, 160));
+        btnSalvar.setForeground(new java.awt.Color(255, 255, 255));
+        btnSalvar.setText("Salvar");
+        btnSalvar.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnSalvar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSalvarActionPerformed(evt);
+            }
+        });
 
         jLabel5.setFont(new java.awt.Font("Segoe UI Semibold", 1, 12)); // NOI18N
         jLabel5.setText("CNPJ");
+
+        try {
+            txtCep.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("#####-###")));
+        } catch (java.text.ParseException ex) {
+            ex.printStackTrace();
+        }
+        txtCep.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                txtCepFocusGained(evt);
+            }
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtCepFocusLost(evt);
+            }
+        });
+        txtCep.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtCepActionPerformed(evt);
+            }
+        });
+
+        txtLogradouro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtLogradouroActionPerformed(evt);
+            }
+        });
+
+        txtCidade.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtCidadeActionPerformed(evt);
+            }
+        });
+
+        txtBairro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtBairroActionPerformed(evt);
+            }
+        });
+
+        jLabel6.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel6.setText("Logradouro");
+
+        jLabel15.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel15.setText("CEP");
+
+        jLabel16.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel16.setText("Cidade");
+
+        jLabel17.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel17.setText("Bairro");
+
+        txtUf.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO" }));
+        txtUf.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtUfActionPerformed(evt);
+            }
+        });
+
+        jLabel19.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel19.setText("UF");
+
+        txtNumero.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtNumeroActionPerformed(evt);
+            }
+        });
+
+        jLabel18.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel18.setText("Numero");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -156,52 +341,98 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addContainerGap()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addContainerGap()
-                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtCep, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel15, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(txtUf, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel19, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addGap(20, 20, 20)
                                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 367, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 351, Short.MAX_VALUE))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 290, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(32, 32, 32)))
-                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGroup(jPanel2Layout.createSequentialGroup()
+                                        .addComponent(txtNumero, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(133, 133, 133)
+                                        .addComponent(btnSalvar, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGroup(jPanel2Layout.createSequentialGroup()
+                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(txtLogradouro, javax.swing.GroupLayout.PREFERRED_SIZE, 247, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(jLabel18, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGap(0, 0, Short.MAX_VALUE))))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addGroup(jPanel2Layout.createSequentialGroup()
+                                        .addGap(0, 0, Short.MAX_VALUE)
+                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(txtBairro, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(jLabel17, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGap(44, 44, 44)
+                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(jLabel16, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(txtCidade, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                    .addGroup(jPanel2Layout.createSequentialGroup()
+                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(txtRazaoSocial, javax.swing.GroupLayout.PREFERRED_SIZE, 367, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 29, Short.MAX_VALUE)
+                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(txtCnpj, javax.swing.GroupLayout.PREFERRED_SIZE, 290, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                .addGap(130, 130, 130)))))
                 .addContainerGap())
-            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                    .addContainerGap(426, Short.MAX_VALUE)
-                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(305, 305, 305)))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(17, 17, 17)
-                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(69, Short.MAX_VALUE))
-            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(jPanel2Layout.createSequentialGroup()
-                    .addGap(72, 72, 72)
-                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addContainerGap(96, Short.MAX_VALUE)))
+                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtCnpj, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtRazaoSocial, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel6)
+                            .addComponent(jLabel15))
+                        .addGap(4, 4, 4)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(txtLogradouro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtCep, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel19)
+                            .addComponent(jLabel18))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(txtUf, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtNumero, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnSalvar, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addContainerGap(25, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel16)
+                            .addComponent(jLabel17))
+                        .addGap(4, 4, 4)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(txtCidade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtBairro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(0, 0, Short.MAX_VALUE))))
         );
 
         jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         jPanel3.setForeground(new java.awt.Color(255, 255, 255));
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblSetores.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -212,15 +443,20 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
                 "Nome", "Empresa", "Ações"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(tblSetores);
 
         jLabel3.setFont(new java.awt.Font("Segoe UI Semibold", 1, 14)); // NOI18N
         jLabel3.setText("Setores");
 
-        jButton2.setBackground(new java.awt.Color(0, 0, 160));
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("+ Novo Setor");
-        jButton2.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnNovoSetor.setBackground(new java.awt.Color(0, 0, 160));
+        btnNovoSetor.setForeground(new java.awt.Color(255, 255, 255));
+        btnNovoSetor.setText("+ Novo Setor");
+        btnNovoSetor.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnNovoSetor.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnNovoSetorActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -231,7 +467,7 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnNovoSetor, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(14, 14, 14))
         );
         jPanel3Layout.setVerticalGroup(
@@ -240,7 +476,7 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnNovoSetor, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 28, Short.MAX_VALUE)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -256,17 +492,17 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(0, 33, Short.MAX_VALUE))
+                .addGap(0, 39, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
-                .addGap(15, 15, 15)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(19, 19, 19))
         );
 
         pack();
@@ -280,6 +516,217 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnChamadosActionPerformed
 
+    private void txtCepFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtCepFocusGained
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtCepFocusGained
+
+    private void txtCepFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtCepFocusLost
+           String cep = txtCep.getText();
+
+    if (cep.replaceAll("\\D", "").length() != 8) {
+        return;
+    }
+
+    new javax.swing.SwingWorker<ViaCepService.Endereco, Void>() {
+        @Override
+        protected ViaCepService.Endereco doInBackground() throws Exception {
+            return ViaCepService.buscar(cep);
+        }
+
+        @Override
+        protected void done() {
+            try {
+                ViaCepService.Endereco e = get();
+                if (e == null) {
+                    javax.swing.JOptionPane.showMessageDialog(
+                            GerenciarSetoresEmpresa.this, "CEP não encontrado.");
+                    return;
+                }
+                txtLogradouro.setText(e.logradouro);
+                txtBairro.setText(e.bairro);
+                txtCidade.setText(e.localidade);
+                txtUf.setSelectedItem(e.uf);
+            } catch (Exception ex) {
+                Throwable causa = (ex.getCause() != null) ? ex.getCause() : ex;
+                javax.swing.JOptionPane.showMessageDialog(
+                        GerenciarSetoresEmpresa.this,
+                        "Não foi possível buscar o CEP: " + causa.getMessage());
+            }
+        }
+    }.execute();          // TODO add your handling code here:
+    }//GEN-LAST:event_txtCepFocusLost
+
+    private void txtCepActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCepActionPerformed
+        String cep = txtCep.getText().trim();
+    }//GEN-LAST:event_txtCepActionPerformed
+
+    private void txtLogradouroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLogradouroActionPerformed
+        String logradouro = txtLogradouro.getText().trim();
+    }//GEN-LAST:event_txtLogradouroActionPerformed
+
+    private void txtCidadeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCidadeActionPerformed
+        String cidade = txtCidade.getText().trim();
+    }//GEN-LAST:event_txtCidadeActionPerformed
+
+    private void txtBairroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBairroActionPerformed
+        String bairro = txtBairro.getText().trim();
+    }//GEN-LAST:event_txtBairroActionPerformed
+
+    private void txtUfActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtUfActionPerformed
+       String uf = String.valueOf(txtUf.getSelectedItem()).trim();
+    }//GEN-LAST:event_txtUfActionPerformed
+
+    private void txtNumeroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNumeroActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtNumeroActionPerformed
+
+    private void txtRazaoSocialActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtRazaoSocialActionPerformed
+        String RazaoSocial = txtRazaoSocial.getText().trim();
+    }//GEN-LAST:event_txtRazaoSocialActionPerformed
+
+    private void txtCnpjActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCnpjActionPerformed
+                String Cnpj = txtCnpj.getText().trim();
+    }//GEN-LAST:event_txtCnpjActionPerformed
+
+    private void btnSalvarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalvarActionPerformed
+        String razao = txtRazaoSocial.getText().trim();
+    String cnpj = txtCnpj.getText().trim();
+
+    if (razao.isEmpty() || cnpj.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Informe a razão social e o CNPJ.");
+        return;
+    }
+    if (cnpj.replaceAll("\\D", "").length() != 14) {
+        JOptionPane.showMessageDialog(this, "O CNPJ deve ter 14 dígitos.");
+        return;
+    }
+
+    Empresa e = new Empresa();
+    e.setRazaoSocial(razao);
+    e.setCnpj(cnpj);
+    e.setCep(txtCep.getText().trim());
+    e.setLogradouro(txtLogradouro.getText().trim());
+    e.setNumero(txtNumero.getText().trim());
+    e.setBairro(txtBairro.getText().trim());
+    e.setCidade(txtCidade.getText().trim());
+    e.setUf(String.valueOf(txtUf.getSelectedItem()));
+
+    try {
+        new EmpresaDao().inserir(e);
+        JOptionPane.showMessageDialog(this, "Empresa cadastrada!");
+        limparEmpresa();
+    } catch (RuntimeException ex) {
+        if (ex.getCause() instanceof SQLIntegrityConstraintViolationException) {
+            JOptionPane.showMessageDialog(this, "Já existe uma empresa com esse CNPJ.");
+        } else {
+            JOptionPane.showMessageDialog(this, "Erro ao salvar: " + ex.getMessage());
+        }
+    }
+}
+
+private void limparEmpresa() {
+    txtRazaoSocial.setText("");
+    txtCnpj.setText("");
+    txtCep.setText("");
+    txtLogradouro.setText("");
+    txtNumero.setText("");
+    txtBairro.setText("");
+    txtCidade.setText("");
+    txtUf.setSelectedIndex(0);
+
+
+    }//GEN-LAST:event_btnSalvarActionPerformed
+
+    private void btnNovoSetorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNovoSetorActionPerformed
+           abrirDialogSetor(null);
+}
+
+private void abrirDialogSetor(Setor setor) {
+    ArrayList<Empresa> empresas = new EmpresaDao().listar();
+    if (empresas.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Cadastre uma empresa antes de criar um setor.");
+        return;
+    }
+
+    JTextField txtNome = new JTextField(20);
+    JComboBox<Empresa> cmbEmpresa = new JComboBox<>(empresas.toArray(new Empresa[0]));
+
+    if (setor != null) {
+        txtNome.setText(setor.getNome());
+        for (Empresa emp : empresas) {
+            if (emp.getIdEmpresa() == setor.getIdEmpresa()) {
+                cmbEmpresa.setSelectedItem(emp);
+            }
+        }
+    }
+
+    JPanel painel = new JPanel(new java.awt.GridLayout(0, 1, 5, 5));
+    painel.add(new JLabel("Nome do setor:"));
+    painel.add(txtNome);
+    painel.add(new JLabel("Empresa:"));
+    painel.add(cmbEmpresa);
+
+    int opcao = JOptionPane.showConfirmDialog(this, painel,
+            setor == null ? "Novo setor" : "Editar setor",
+            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+    if (opcao != JOptionPane.OK_OPTION) return;
+
+    String nome = txtNome.getText().trim();
+    if (nome.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Informe o nome do setor.");
+        return;
+    }
+
+    Empresa escolhida = (Empresa) cmbEmpresa.getSelectedItem();
+
+    try {
+        SetorDao dao = new SetorDao();
+        if (setor == null) {
+            dao.inserir(new Setor(escolhida.getIdEmpresa(), nome));
+        } else {
+            setor.setNome(nome);
+            setor.setIdEmpresa(escolhida.getIdEmpresa());
+            dao.alterar(setor);
+        }
+        carregarSetores();
+    } catch (RuntimeException ex) {
+        JOptionPane.showMessageDialog(this, "Erro ao salvar o setor: " + ex.getMessage());
+    }
+    }//GEN-LAST:event_btnNovoSetorActionPerformed
+
+private void editarSetor() {
+    int linha = tblSetores.getSelectedRow();
+    if (linha < 0) return;
+
+    int id = (int) modeloSetores.getValueAt(tblSetores.convertRowIndexToModel(linha), 0);
+    Setor s = new SetorDao().buscarPorId(id);
+    if (s != null) abrirDialogSetor(s);
+}
+
+private void excluirSetor() {
+    int linha = tblSetores.getSelectedRow();
+    if (linha < 0) return;
+
+    int modelo = tblSetores.convertRowIndexToModel(linha);
+    int id = (int) modeloSetores.getValueAt(modelo, 0);
+    String nome = String.valueOf(modeloSetores.getValueAt(modelo, 1));
+
+    int r = JOptionPane.showConfirmDialog(this, "Excluir o setor \"" + nome + "\"?",
+            "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+    if (r != JOptionPane.YES_OPTION) return;
+
+    try {
+        new SetorDao().excluir(id);
+        carregarSetores();
+    } catch (RuntimeException ex) {
+        if (ex.getCause() instanceof SQLIntegrityConstraintViolationException) {
+            JOptionPane.showMessageDialog(this,
+                    "Não é possível excluir: há usuários ou chamados neste setor.");
+        } else {
+            JOptionPane.showMessageDialog(this, "Erro ao excluir: " + ex.getMessage());
+        }
+    }
+}
     /**
      * @param args the command line arguments
      */
@@ -318,23 +765,34 @@ public class GerenciarSetoresEmpresa extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnChamados;
     private javax.swing.JButton btnDashboard;
-    private javax.swing.JButton btnDetalhes;
+    private javax.swing.JButton btnNovoSetor;
     private javax.swing.JButton btnRelatorios;
+    private javax.swing.JButton btnSalvar;
     private javax.swing.JButton btnSetores;
     private javax.swing.JButton btnUsuarios;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel15;
+    private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
+    private javax.swing.JLabel jLabel18;
+    private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
+    private javax.swing.JTable tblSetores;
+    private javax.swing.JTextField txtBairro;
+    private javax.swing.JFormattedTextField txtCep;
+    private javax.swing.JTextField txtCidade;
+    private javax.swing.JTextField txtCnpj;
+    private javax.swing.JTextField txtLogradouro;
+    private javax.swing.JTextField txtNumero;
+    private javax.swing.JTextField txtRazaoSocial;
+    private javax.swing.JComboBox<String> txtUf;
     // End of variables declaration//GEN-END:variables
 }

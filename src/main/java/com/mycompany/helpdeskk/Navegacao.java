@@ -15,16 +15,15 @@ public class Navegacao {
 
    
     public static void configurar(JFrame atual, JButton ativo,
-            JButton dashboard, JButton chamados, JButton detalhes,
-            JButton setores, JButton relatorios, JButton usuarios) {
+        JButton dashboard, JButton chamados,
+        JButton setores, JButton relatorios, JButton usuarios) {
 
-        ligar(atual, ativo, dashboard, Dashboard::new);
-        ligar(atual, ativo, chamados, Chamados::new);
-        ligar(atual, ativo, detalhes, DetalheChamado::new);
-        ligar(atual, ativo, setores, GerenciarSetoresEmpresa::new);
-        ligar(atual, ativo, relatorios, Relatórios::new);
-        ligar(atual, ativo, usuarios, GerenciarUsuários::new);
-    }
+    ligar(atual, ativo, dashboard, Dashboard::new);
+    ligar(atual, ativo, chamados, Chamados::new);
+    ligar(atual, ativo, setores, GerenciarSetoresEmpresa::new);
+    ligar(atual, ativo, relatorios, Relatórios::new);
+    ligar(atual, ativo, usuarios, GerenciarUsuários::new);
+}
 
     private static void ligar(JFrame atual, JButton ativo, JButton btn, Supplier<JFrame> tela) {
         btn.setContentAreaFilled(false);
