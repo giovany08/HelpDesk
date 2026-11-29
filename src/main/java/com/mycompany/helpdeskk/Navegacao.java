@@ -7,6 +7,9 @@ import java.awt.event.MouseEvent;
 import java.util.function.Supplier;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
 
 public class Navegacao {
 
@@ -17,6 +20,21 @@ public class Navegacao {
     public static void configurar(JFrame atual, JButton ativo,
         JButton dashboard, JButton chamados,
         JButton setores, JButton relatorios, JButton usuarios) {
+
+    // Controle de acesso por perfil: so o administrador ve as telas de gestao e os logs
+    if (Sessao.isAdmin()) {
+        JMenuItem itemLogs = new JMenuItem("Logs de Auditoria");
+        itemLogs.addActionListener(e -> ir(atual, new Logs()));
+        JMenu menu = new JMenu("Administração");
+        menu.add(itemLogs);
+        JMenuBar barra = new JMenuBar();
+        barra.add(menu);
+        atual.setJMenuBar(barra);
+    } else {
+        setores.setVisible(false);
+        relatorios.setVisible(false);
+        usuarios.setVisible(false);
+    }
 
     ligar(atual, ativo, dashboard, Dashboard::new);
     ligar(atual, ativo, chamados, Chamados::new);

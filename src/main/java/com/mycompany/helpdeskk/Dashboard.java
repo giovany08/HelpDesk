@@ -3,7 +3,25 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package com.mycompany.helpdeskk;
+import Dao.DashboardDao;
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.Map;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JProgressBar;
+import javax.swing.SwingConstants;
+import javax.swing.SwingWorker;
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartPanel;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.data.category.DefaultCategoryDataset;
+import org.jfree.data.general.DefaultPieDataset;
 
 
 /**
@@ -19,7 +37,92 @@ public class Dashboard extends javax.swing.JFrame {
     setLocationRelativeTo(null);
     Navegacao.configurar(this, btnDashboard,
             btnDashboard, btnChamados, btnSetores, btnRelatorios, btnUsuarios);
+    carregarGraficos();
 }
+
+    /** Dados que as consultas devolvem para o Dashboard. */
+    private static class DadosDashboard {
+        Map<String, Integer> status;
+        Map<String, Integer> prioridade;
+        int semTecnico;
+    }
+
+    /** Busca os dados em outra thread (SwingWorker) e monta os graficos do JFreeChart. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void carregarGraficos() {
+        JPanel area = new JPanel(new BorderLayout());
+        area.setBackground(Color.WHITE);
+        jScrollPane1.setViewportView(area);
+        jLabel2.setText("Gráficos de Chamados");
+
+        JProgressBar barra = new JProgressBar();
+        barra.setIndeterminate(true);
+        barra.setStringPainted(true);
+        barra.setString("Carregando gráficos...");
+        area.add(barra, BorderLayout.NORTH);
+
+        new SwingWorker<DadosDashboard, Void>() {
+            @Override
+            protected DadosDashboard doInBackground() {
+                DashboardDao dao = new DashboardDao();
+                DadosDashboard d = new DadosDashboard();
+                d.status = dao.chamadosPorStatus();
+                d.prioridade = dao.chamadosPorPrioridade();
+                d.semTecnico = dao.semTecnico();
+                return d;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    DadosDashboard d = get();
+
+                    numero(jPanel4, d.status.getOrDefault("ABERTO", 0));
+                    numero(jPanel3, d.status.getOrDefault("EM ATENDIMENTO", 0));
+                    numero(jPanel5, d.status.getOrDefault("ENCERRADO", 0));
+                    numero(jPanel6, d.semTecnico);
+
+                    DefaultPieDataset pizza = new DefaultPieDataset();
+                    for (Map.Entry<String, Integer> e : d.status.entrySet()) {
+                        pizza.setValue(e.getKey(), e.getValue());
+                    }
+                    JFreeChart grafico1 = ChartFactory.createPieChart(
+                            "Chamados por status", pizza, true, true, false);
+
+                    DefaultCategoryDataset barras = new DefaultCategoryDataset();
+                    for (Map.Entry<String, Integer> e : d.prioridade.entrySet()) {
+                        barras.addValue(e.getValue(), "Chamados", e.getKey());
+                    }
+                    JFreeChart grafico2 = ChartFactory.createBarChart(
+                            "Chamados por prioridade", "Prioridade", "Quantidade",
+                            barras, PlotOrientation.VERTICAL, false, true, false);
+
+                    area.removeAll();
+                    area.setLayout(new GridLayout(1, 2, 10, 0));
+                    area.add(new ChartPanel(grafico1));
+                    area.add(new ChartPanel(grafico2));
+                    area.revalidate();
+                    area.repaint();
+                } catch (Exception e) {
+                    area.removeAll();
+                    JOptionPane.showMessageDialog(Dashboard.this,
+                            "Erro ao carregar o dashboard: " + e.getMessage());
+                }
+            }
+        }.execute();
+    }
+
+    /** Mostra um numero grande dentro de um dos cartoes do topo. */
+    private void numero(JPanel painel, int valor) {
+        painel.setPreferredSize(new Dimension(113, 49));
+        painel.removeAll();
+        painel.setLayout(new BorderLayout());
+        JLabel rotulo = new JLabel(String.valueOf(valor), SwingConstants.CENTER);
+        rotulo.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        painel.add(rotulo, BorderLayout.CENTER);
+        painel.revalidate();
+        painel.repaint();
+    }
 
      
 
