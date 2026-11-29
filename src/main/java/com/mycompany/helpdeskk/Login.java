@@ -161,6 +161,7 @@ public class Login extends javax.swing.JFrame {
                 return;
             }
 
+            Sessao.iniciar(u);
             new Dashboard().setVisible(true);
             dispose();
 
