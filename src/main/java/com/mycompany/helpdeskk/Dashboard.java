@@ -50,7 +50,8 @@ public class Dashboard extends javax.swing.JFrame {
     /** Busca os dados em outra thread (SwingWorker) e monta os graficos do JFreeChart. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void carregarGraficos() {
-        JPanel area = new JPanel(new BorderLayout());
+        // painel que acompanha o tamanho da janela (sem barras de rolagem e sem graficos gigantes)
+        JPanel area = new AreaGraficos();
         area.setBackground(Color.WHITE);
         jScrollPane1.setViewportView(area);
         jLabel2.setText("Gráficos de Chamados");
@@ -88,6 +89,7 @@ public class Dashboard extends javax.swing.JFrame {
                     }
                     JFreeChart grafico1 = ChartFactory.createPieChart(
                             "Chamados por status", pizza, true, true, false);
+                    EstiloGrafico.pizza(grafico1, pizza.getKeys());
 
                     DefaultCategoryDataset barras = new DefaultCategoryDataset();
                     for (Map.Entry<String, Integer> e : d.prioridade.entrySet()) {
@@ -96,11 +98,13 @@ public class Dashboard extends javax.swing.JFrame {
                     JFreeChart grafico2 = ChartFactory.createBarChart(
                             "Chamados por prioridade", "Prioridade", "Quantidade",
                             barras, PlotOrientation.VERTICAL, false, true, false);
+                    EstiloGrafico.barras(grafico2);
 
                     area.removeAll();
-                    area.setLayout(new GridLayout(1, 2, 10, 0));
-                    area.add(new ChartPanel(grafico1));
-                    area.add(new ChartPanel(grafico2));
+                    area.setLayout(new GridLayout(1, 2, 16, 0));
+                    area.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
+                    area.add(painelGrafico(grafico1));
+                    area.add(painelGrafico(grafico2));
                     area.revalidate();
                     area.repaint();
                 } catch (Exception e) {
@@ -110,6 +114,31 @@ public class Dashboard extends javax.swing.JFrame {
                 }
             }
         }.execute();
+    }
+
+    /** Painel que sempre tem o tamanho da area visivel: os graficos se ajustam a janela. */
+    private static class AreaGraficos extends JPanel implements javax.swing.Scrollable {
+        AreaGraficos() {
+            super(new BorderLayout());
+        }
+
+        public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
+        public int getScrollableUnitIncrement(java.awt.Rectangle r, int o, int d) { return 16; }
+        public int getScrollableBlockIncrement(java.awt.Rectangle r, int o, int d) { return 64; }
+        public boolean getScrollableTracksViewportWidth() { return true; }
+        public boolean getScrollableTracksViewportHeight() { return true; }
+    }
+
+    /** ChartPanel que redesenha o grafico no tamanho disponivel (nao estica nem corta). */
+    private ChartPanel painelGrafico(JFreeChart grafico) {
+        ChartPanel cp = new ChartPanel(grafico);
+        cp.setPreferredSize(new Dimension(300, 260));
+        cp.setMinimumSize(new Dimension(200, 180));
+        cp.setMinimumDrawWidth(0);
+        cp.setMinimumDrawHeight(0);
+        cp.setMaximumDrawWidth(10000);
+        cp.setMaximumDrawHeight(10000);
+        return cp;
     }
 
     /** Mostra um numero grande dentro de um dos cartoes do topo. */

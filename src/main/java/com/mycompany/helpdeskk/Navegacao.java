@@ -5,7 +5,10 @@ import java.awt.Cursor;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.function.Supplier;
+import javax.swing.Box;
 import javax.swing.JButton;
+import javax.swing.JOptionPane;
+import java.awt.Window;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -23,20 +26,26 @@ public class Navegacao {
 
     setores.setText("   Gerenciar Empresas");
     usuarios.setText("   Gerenciar Usuários");
-    // Controle de acesso por perfil: so o administrador ve as telas de gestao e os logs
+    // Barra de menu: "Administração" (so admin) e botao "Sair" no canto direito (todos)
+    JMenuBar barra = new JMenuBar();
     if (Sessao.isAdmin()) {
         JMenuItem itemLogs = new JMenuItem("Logs de Auditoria");
         itemLogs.addActionListener(e -> ir(atual, new Logs()));
         JMenu menu = new JMenu("Administração");
         menu.add(itemLogs);
-        JMenuBar barra = new JMenuBar();
         barra.add(menu);
-        atual.setJMenuBar(barra);
     } else {
         setores.setVisible(false);
         relatorios.setVisible(false);
         usuarios.setVisible(false);
     }
+    barra.add(Box.createHorizontalGlue());
+    JButton btnSair = new JButton("Sair");
+    btnSair.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    btnSair.setFocusPainted(false);
+    btnSair.addActionListener(e -> sair(atual));
+    barra.add(btnSair);
+    atual.setJMenuBar(barra);
 
     ligar(atual, ativo, dashboard, Dashboard::new);
     ligar(atual, ativo, chamados, Chamados::new);
@@ -78,5 +87,19 @@ public class Navegacao {
     private static void pintar(JButton btn, boolean destacado) {
         btn.setBackground(destacado ? BRANCO : AZUL);
         btn.setForeground(destacado ? AZUL : BRANCO);
+    }
+
+    /** Desloga o usuario, fecha todas as janelas abertas e volta para a tela de login. */
+    public static void sair(JFrame atual) {
+        int r = JOptionPane.showConfirmDialog(atual, "Deseja sair da conta?", "Sair",
+                JOptionPane.YES_NO_OPTION);
+        if (r != JOptionPane.YES_OPTION) {
+            return;
+        }
+        Sessao.iniciar(null);
+        for (Window w : Window.getWindows()) {
+            w.dispose();   // fecha tambem os dialogos abertos (novo chamado, detalhe, setores)
+        }
+        new Login().setVisible(true);
     }
 }
