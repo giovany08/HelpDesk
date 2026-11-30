@@ -10,7 +10,7 @@ public class SetorDao {
 
     private Conexaobanco conexao;
 
-    private static final String COLUNAS = "id_empresa=?, nome=?";
+    private static final String COLUNAS = "nome=?";
 
     public SetorDao() {
         this.conexao = new Conexaobanco();
@@ -49,7 +49,7 @@ public class SetorDao {
                 PreparedStatement sentenca = this.conexao.getConnection().prepareStatement(sql);
 
                 preencher(sentenca, s);
-                sentenca.setInt(3, s.getIdSetor());
+                sentenca.setInt(2, s.getIdSetor());
                 sentenca.execute();
                 sentenca.close();
                 this.conexao.getConnection().close();
@@ -165,14 +165,12 @@ public class SetorDao {
     }
 
     private void preencher(PreparedStatement sentenca, Setor s) throws SQLException {
-        sentenca.setInt(1, s.getIdEmpresa());
-        sentenca.setString(2, s.getNome());
+        sentenca.setString(1, s.getNome());
     }
 
     private Setor mapear(ResultSet rs) throws SQLException {
         Setor s = new Setor();
         s.setIdSetor(rs.getInt("id_setor"));
-        s.setIdEmpresa(rs.getInt("id_empresa"));
         s.setNome(rs.getString("nome"));
         return s;
     }

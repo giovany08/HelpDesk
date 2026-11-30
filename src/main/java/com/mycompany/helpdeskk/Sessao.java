@@ -15,6 +15,18 @@ public class Sessao {
         return usuario;
     }
 
+    public static int getId() {
+        return usuario == null ? 0 : usuario.getIdUsuario();
+    }
+
+    public static boolean isTecnico() {
+        return usuario != null && "TECNICO".equalsIgnoreCase(usuario.getPerfil());
+    }
+
+    public static boolean isFuncionario() {
+        return usuario != null && "FUNCIONARIO".equalsIgnoreCase(usuario.getPerfil());
+    }
+
     public static boolean isAdmin() {
         return usuario != null && "ADMINISTRADOR".equalsIgnoreCase(usuario.getPerfil());
     }

@@ -9,6 +9,10 @@ public class Setor {
     public Setor() {
     }
 
+    public Setor(String nome) {
+        this.nome = nome;
+    }
+
     public Setor(int idEmpresa, String nome) {
         this.idEmpresa = idEmpresa;
         this.nome = nome;

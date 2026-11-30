@@ -65,6 +65,12 @@ public class EmpresaDao {
 
         try {
             if (this.conexao.conectar()) {
+                // setores antigos que apontavam para a empresa ficam sem empresa
+                PreparedStatement solta = this.conexao.getConnection()
+                        .prepareStatement("UPDATE setor SET id_empresa=NULL WHERE id_empresa=?");
+                solta.setInt(1, idEmpresa);
+                solta.execute();
+                solta.close();
                 PreparedStatement sentenca = this.conexao.getConnection().prepareStatement(sql);
                 sentenca.setInt(1, idEmpresa);
                 sentenca.execute();

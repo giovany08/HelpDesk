@@ -3,6 +3,7 @@ package Dao;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import Model.Usuario;
 
@@ -206,7 +207,11 @@ public class UsuarioDao {
     }
 
     private void preencher(PreparedStatement sentenca, Usuario u) throws SQLException {
-        sentenca.setInt(1, u.getIdSetor());
+        if (u.getIdSetor() > 0) {
+            sentenca.setInt(1, u.getIdSetor());
+        } else {
+            sentenca.setNull(1, Types.INTEGER);
+        }
         sentenca.setString(2, u.getNome());
         sentenca.setString(3, u.getLogin());
         sentenca.setString(4, u.getSexo());

@@ -21,6 +21,8 @@ public class Navegacao {
         JButton dashboard, JButton chamados,
         JButton setores, JButton relatorios, JButton usuarios) {
 
+    setores.setText("   Gerenciar Empresas");
+    usuarios.setText("   Gerenciar Usuários");
     // Controle de acesso por perfil: so o administrador ve as telas de gestao e os logs
     if (Sessao.isAdmin()) {
         JMenuItem itemLogs = new JMenuItem("Logs de Auditoria");

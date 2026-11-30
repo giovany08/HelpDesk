@@ -116,6 +116,44 @@ public class ChamadoDao {
                 + "WHERE id_chamado=?", resolucao, idChamado);
     }
 
+    /**
+     * Salva o atendimento (status, prioridade, tecnico e resolucao) em um unico UPDATE.
+     * data_fechamento: preenchida ao encerrar e limpa se o chamado voltar a ficar em aberto.
+     */
+    public void atualizarAtendimento(int idChamado, String status, String prioridade,
+            int idTecnico, String resolucao) {
+        String sql = "UPDATE chamado SET status=?, prioridade=?, id_tecnico=?, "
+                + "resolucao=COALESCE(?, resolucao), "
+                + "data_fechamento=CASE WHEN ?='ENCERRADO' THEN COALESCE(data_fechamento, NOW()) "
+                + "WHEN ? IN ('ABERTO','EM ATENDIMENTO') THEN NULL ELSE data_fechamento END "
+                + "WHERE id_chamado=?";
+        try {
+            if (this.conexao.conectar()) {
+                PreparedStatement sentenca = this.conexao.getConnection().prepareStatement(sql);
+                sentenca.setString(1, status);
+                sentenca.setString(2, prioridade);
+                if (idTecnico > 0) {
+                    sentenca.setInt(3, idTecnico);
+                } else {
+                    sentenca.setNull(3, Types.INTEGER);
+                }
+                if (resolucao == null || resolucao.trim().isEmpty()) {
+                    sentenca.setNull(4, Types.VARCHAR);
+                } else {
+                    sentenca.setString(4, resolucao.trim());
+                }
+                sentenca.setString(5, status);
+                sentenca.setString(6, status);
+                sentenca.setInt(7, idChamado);
+                sentenca.execute();
+                sentenca.close();
+                this.conexao.getConnection().close();
+            }
+        } catch (SQLException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
     public void cancelar(int idChamado) {
         definirStatus(idChamado, Chamado.CANCELADO);
     }
