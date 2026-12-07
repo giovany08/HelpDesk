@@ -31,6 +31,13 @@ Telas
 Tela	Descrição
 Login	Autenticação do usuário
 Dashboard	Visão geral e gráficos
+
+Tecnologias
+Java (Swing / NetBeans)
+MySQL (via JDBC)
+JFreeChart — gráficos do dashboard
+ViaCEP — consulta de endereço por CEP
+UML / DER — modelagem
 Chamados	Lista de chamados
 Detalhe do chamado	Informações e respostas de um chamado
 Gerenciar usuários	Cadastro e manutenção de usuários
